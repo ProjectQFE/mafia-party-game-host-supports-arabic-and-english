@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mafia Role Assigner</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+        }
+        input {
+            width: 100%;
+            padding: 8px;
+            box-sizing: border-box;
+        }
+        button {
+            padding: 10px 20px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        #roles {
+            margin-top: 20px;
+            white-space: pre-line;
+        }
+    </style>
+</head>
+<body>
+    <h1>Mafia Role Assigner</h1>
+    <p>This tool helps the host assign roles randomly for a Mafia game.</p>
+    
+    <div class="form-group">
+        <label for="players">Number of Players (4-20):</label>
+        <input type="number" id="players" min="4" max="20" value="10">
+    </div>
+    
+    <div class="form-group">
+        <label for="mafia">Number of Mafia (1-4):</label>
+        <input type="number" id="mafia" min="1" max="4" value="2">
+    </div>
+    
+    <div class="form-group">
+        <label for="doctors">Number of Doctors (1-2):</label>
+        <input type="number" id="doctors" min="1" max="2" value="1">
+    </div>
+    
+    <p>Special Role: 1 Detective</p>
+    
+    <button id="assignBtn">Assign Roles</button>
+    
+    <div id="roles"></div>
+
+    <script>
+        document.getElementById('assignBtn').addEventListener('click', function() {
+            const totalPlayers = parseInt(document.getElementById('players').value);
+            const mafiaCount = parseInt(document.getElementById('mafia').value);
+            const doctorCount = parseInt(document.getElementById('doctors').value);
+            const specialCount = 1; // Detective
+            
+            const villagersCount = totalPlayers - (mafiaCount + doctorCount + specialCount);
+            
+            if (villagersCount < 0) {
+                alert('Invalid configuration: Too many special roles for the number of players.');
+                return;
+            }
+            
+            // Create roles array
+            let roles = [];
+            for (let i = 0; i < mafiaCount; i++) roles.push('Mafia');
+            for (let i = 0; i < doctorCount; i++) roles.push('Doctor');
+            roles.push('Detective');
+            for (let i = 0; i < villagersCount; i++) roles.push('Villager');
+            
+            // Shuffle roles
+            for (let i = roles.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [roles[i], roles[j]] = [roles[j], roles[i]];
+            }
+            
+            // Display roles
+            let output = 'Assigned Roles:\n\n';
+            for (let i = 0; i < totalPlayers; i++) {
+                output += `Player ${i + 1}: ${roles[i]}\n`;
+            }
+            
+            document.getElementById('roles').textContent = output;
+        });
+    </script>
+</body>
+</html>
